@@ -1,7 +1,8 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-import sequelize from "./config/db.js";
+// import sequelize from "./config/db.js";
+import { sequelize } from "./models/index.js"; // ✅ import models + associations
 
 // Load environment variables
 dotenv.config();

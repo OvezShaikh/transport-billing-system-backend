@@ -2,42 +2,38 @@ import { DataTypes } from 'sequelize';
 import sequelize from '../config/db.js';
 
 const Entry = sequelize.define('Entry', {
-  date: DataTypes.DATE,
   lrNo: DataTypes.STRING,
+  month: DataTypes.STRING,
+  date: DataTypes.DATEONLY,
   vehicleNo: DataTypes.STRING,
-  transporterName: DataTypes.STRING,
+  vehicleType: DataTypes.STRING,
   origin: DataTypes.STRING,
   destination: DataTypes.STRING,
-  weight: DataTypes.FLOAT,
+  driverNo: DataTypes.STRING,
+  broker: DataTypes.STRING,
+  lorryHire: DataTypes.FLOAT,
+  advance: DataTypes.FLOAT,
+  approvalByCMD: DataTypes.STRING,
+  balance: DataTypes.FLOAT,
   freightRate: DataTypes.FLOAT,
-  totalFreight: DataTypes.FLOAT,
-  invoiceNo: DataTypes.STRING,
+  lrCharges: DataTypes.FLOAT,
   invoiceAmount: DataTypes.FLOAT,
-  gst: DataTypes.FLOAT,
-  paymentStatus: DataTypes.ENUM('Paid', 'Unpaid'),
-  paymentDate: DataTypes.DATE,
+  margin: DataTypes.FLOAT,
+  marginPercent: DataTypes.FLOAT,
+  pod: DataTypes.STRING,
+  billNo: DataTypes.STRING,
   remarks: DataTypes.TEXT,
+  paymentStatus: DataTypes.ENUM('Paid', 'Unpaid'),
+  paymentDate: DataTypes.DATEONLY,
   createdBy: {
     type: DataTypes.INTEGER,
     allowNull: false,
-    references: {
-      model: 'Users',
-      key: 'id'
-    }
   },
   updatedBy: {
     type: DataTypes.INTEGER,
     allowNull: true,
-    references: {
-      model: 'Users',
-      key: 'id'
-    }
   },
+  
 });
-
-User.hasMany(Entry, { foreignKey: 'createdBy' });
-User.hasMany(Entry, { foreignKey: 'updatedBy' });
-Entry.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
-Entry.belongsTo(User, { foreignKey: 'updatedBy', as: 'updater' });
 
 export default Entry;
