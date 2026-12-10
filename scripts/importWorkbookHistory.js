@@ -83,7 +83,7 @@ for (const sheet of workbook.worksheets) {
   }
   if (headerRow) {
     const titleText=sheet.getRow(2).values.map(clean).filter(Boolean).join(' ');
-    const customerMatch=titleText.match(/Billed to\\s+(.*?)\\s+from\\s+/i);
+    const customerMatch=titleText.match(/Billed to\s+(.*?)\s+from\s+/i);
     const pithampurCustomer=customerMatch?.[1]?.trim() || 'AAM Auto Chakan';
     const isPithampur = headers.includes('unostarlrnumbers') && headers.includes('transportername');
     for (let r=headerRow+1; r<=sheet.rowCount; r++) {
