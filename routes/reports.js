@@ -3,11 +3,20 @@ import { Op } from 'sequelize';
 import Entry from '../models/Entry.js';
 import PithampurEntry from '../models/PithampurEntry.js';
 import WarehouseExpense from '../models/WarehouseExpense.js';
+import LegacySheetArchive from '../models/LegacySheetArchive.js';
 import { verifyToken } from '../middleware/auth.js';
 import { authorizeRoles } from '../middleware/authorizeRoles.js';
 
 const router=express.Router();
 const num=value=>Number(value||0);
+router.get('/legacy-sheets',verifyToken,authorizeRoles('admin','transport','billing'),async(_req,res)=>{
+  try{res.json(await LegacySheetArchive.findAll({attributes:['id','sheetName','sheetType','rowCount','createdAt'],order:[['sheetName','ASC']]}));}
+  catch{res.status(500).json({message:'Unable to load archived workbook tabs.'});}
+});
+router.get('/legacy-sheets/:id',verifyToken,authorizeRoles('admin','transport','billing'),async(req,res)=>{
+  try{const sheet=await LegacySheetArchive.findByPk(req.params.id);if(!sheet)return res.status(404).json({message:'Archived sheet not found.'});res.json(sheet);}
+  catch{res.status(500).json({message:'Unable to load archived workbook tab.'});}
+});
 router.get('/summary',verifyToken,authorizeRoles('admin','transport','billing'),async(req,res)=>{
   try{
     const where={};
