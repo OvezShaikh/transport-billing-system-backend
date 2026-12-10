@@ -29,6 +29,37 @@ const snapshotRow = row => row.values.slice(1).map(v => {
   if (v && typeof v === 'object' && v.formula) return { formula: v.formula, result: clean(v.result) };
   return clean(v);
 });
+const colNumber = letters => letters.toUpperCase().split('').reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0);
+const resolveCell = (value, sheet, depth=0) => {
+  if (value && typeof value === 'object' && value.formula) {
+    if (value.result !== undefined && value.result !== null) return value.result;
+    return resolveFormula(value.formula, sheet, depth+1);
+  }
+  return clean(value);
+};
+const resolveFormula = (formula, sheet, depth=0) => {
+  if (depth > 8 || !formula) return null;
+  let expression = String(formula).replace(/^=/,'');
+  expression = expression.replace(/\$?([A-Z]{1,3})\$?(\d+)/gi, (_match, letters, rowNumber) => {
+    const cell = sheet.getRow(Number(rowNumber)).getCell(colNumber(letters)).value;
+    const value = resolveCell(cell, sheet, depth+1);
+    return value == null || !Number.isFinite(Number(value)) ? 'NaN' : String(Number(value));
+  });
+  const tokens = expression.match(/\d+(?:\.\d+)?|[()+\-*/]/g) || [];
+  if (tokens.join('') !== expression.replace(/\s+/g,'')) return null;
+  let position=0;
+  const factor=()=>{
+    const token=tokens[position++];
+    if(token==='+') return factor();
+    if(token==='-') return -factor();
+    if(token==='('){const value=expr();if(tokens[position++]!==')')throw new Error('Unclosed formula group');return value;}
+    const value=Number(token);if(!Number.isFinite(value))throw new Error('Invalid formula number');return value;
+  };
+  const term=()=>{let value=factor();while(tokens[position]==='*'||tokens[position]==='/'){const op=tokens[position++],right=factor();value=op==='*'?value*right:(right===0?NaN:value/right);}return value;};
+  const expr=()=>{let value=term();while(tokens[position]==='+'||tokens[position]==='-'){const op=tokens[position++],right=term();value=op==='+'?value+right:value-right;}return value;};
+  try{const result=expr();return position===tokens.length&&Number.isFinite(result)?result:null;}catch{return null;}
+};
+
 const workbook = new ExcelJS.Workbook();
 await workbook.xlsx.readFile(filePath);
 await sequelize.authenticate();
@@ -57,7 +88,7 @@ for (const sheet of workbook.worksheets) {
       const values=row.values.slice(1);
       const original=snapshotRow(row);
       if (values.every(v=>clean(v)==null || clean(v)==='')) continue;
-      const get=(...names)=>{ for(const name of names){const idx=headers.indexOf(key(name));if(idx>=0)return values[idx];} return null; };
+      const get=(...names)=>{ for(const name of names){const idx=headers.indexOf(key(name));if(idx>=0)return resolveCell(values[idx],sheet,0);} return null; };
       try {
         if (isPithampur) {
           const amount=Number(clean(get('Amount'))||0);
