@@ -12,6 +12,7 @@ import billingRoutes from './routes/billing.js';
 import setupRoutes from './routes/setup.js';
 import pithampurRoutes from './routes/pithampur.js';
 import warehouseRoutes from './routes/warehouse.js';
+import reportRoutes from './routes/reports.js';
 
 dotenv.config();
 const app = express();
@@ -27,6 +28,7 @@ app.use('/api/billing', billingRoutes);
 app.use('/api/setup', setupRoutes);
 app.use('/api/pithampur', pithampurRoutes);
 app.use('/api/warehouse-expenses', warehouseRoutes);
+app.use('/api/reports', reportRoutes);
 app.get("/", (_req, res) => res.send("Transport Billing API is running."));
 const PORT = process.env.PORT || 5000;
 sequelize.authenticate()
