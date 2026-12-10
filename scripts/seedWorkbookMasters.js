@@ -11,7 +11,7 @@ const collected={customer:new Set(),location:new Set(),destination:new Set(),veh
 const normalize=v=>String(v||'').trim().replace(/\s+/g,' ');
 const key=v=>normalize(v).toLowerCase();
 const getCell=v=>v&&typeof v==='object'?(v.result??v.text??null):v;
-const invalidLocation=/^(from|destination|freight|broker|\\d+)$/i;
+const invalidLocation=/^(from|destination|freight|broker|\d+)$/i;
 const invalidVehicle=/^(vehicle\s*type|vehicle\s*no\.?|mh\d{2}[a-z]{1,3}\d{3,4})$/i;
 const invalidBroker=/^(broker|billing|freight|\d{3,}|\+?\d{10,})$/i;
 const aliases={

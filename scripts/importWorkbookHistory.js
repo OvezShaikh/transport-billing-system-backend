@@ -95,7 +95,7 @@ for (const sheet of workbook.worksheets) {
             const pct=Number(pctRaw ?? (billed?margin/billed*100:0));
             await Entry.create({
               lrNo:lrNo==null?null:String(lrNo), month:clean(get('Month'))||date?.slice(0,7)||null, date,
-              customer:sheet.name.replace(/\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{2,4}.*$/i,'').trim(),
+              customer:sheet.name.replace(/\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?:\s+\d{2,4})?.*$/i,'').trim(),
               transactionType:'standard', plant:clean(get('Plant')), vehicleNo:vehicleNo?String(vehicleNo):null,
               vehicleType:clean(get('Vehicle Type')), origin:clean(get('From')), destination:clean(get('Destination')),
               driverNo:clean(get('Driver No'))==null?null:String(clean(get('Driver No'))), broker:clean(get('Broker')),
