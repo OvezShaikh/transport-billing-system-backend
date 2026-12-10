@@ -68,7 +68,7 @@ for (const sheet of workbook.worksheets) {
             await PithampurEntry.create({
               unostarLrNumbers:clean(get('Unostar LR Numbers')), vtLogisticsLrNo:clean(get('VT Logistics LR No')),
               date, vehicleNo:clean(get('Vehicle No')), vehicleType:clean(get('Vehicle Type')),
-              billNo:clean(get('Bill No')), billDate:dateValue(get('Bill Date')),
+              billNo:clean(get('Bill No')), billDate:dateValue(values[headers.lastIndexOf('date')]),
               origin:clean(get('From'))||'Pithampur', destination:clean(get('To')),
               transporterName:clean(get('Transporter Name')), amount, marginPercent,
               unostarMargin:amount*marginPercent/100, totalBilling:amount+(amount*marginPercent/100),
