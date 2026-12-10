@@ -37,13 +37,14 @@ const add=(category,value)=>{
 };
 for(const sheet of workbook.worksheets){
  if(['Total Summary','WH Vishal'].includes(sheet.name)) continue;
- let headers=null,headerRow=0;
+ let headers=null,headerRow=0,isPithampurSheet=false;
  for(let r=1;r<=Math.min(sheet.rowCount,12);r++){
   const values=sheet.getRow(r).values.slice(1).map(getCell);
   const h=values.map(v=>key(v).replace(/[^a-z0-9]/g,''));
+  if(h.includes('unostarlrnumbers')&&h.includes('transportername')){isPithampurSheet=true;const title=sheet.getRow(2).values.map(getCell).filter(Boolean).join(' ');const match=title.match(/Billed to\\s+(.*?)\\s+from\\s+/i);add('customer',match?.[1]||'AAM Auto Chakan');break;}
   if(h.includes('lrno')&&h.includes('destination')&&h.includes('vehicleno')){headers=h;headerRow=r;break;}
  }
- if(!headers) continue;
+ if(isPithampurSheet||!headers) continue;
  const index=field=>headers.indexOf(field);
  for(let r=headerRow+1;r<=sheet.rowCount;r++){
   const values=sheet.getRow(r).values.slice(1);

@@ -2,6 +2,7 @@ import { DataTypes } from 'sequelize';
 import sequelize from '../config/db.js';
 
 const PithampurEntry = sequelize.define('PithampurEntry', {
+  customer: DataTypes.STRING(160),
   unostarLrNumbers: DataTypes.STRING(160),
   vtLogisticsLrNo: DataTypes.STRING(100),
   date: DataTypes.DATEONLY,
@@ -20,6 +21,5 @@ const PithampurEntry = sequelize.define('PithampurEntry', {
   legacyRow: DataTypes.INTEGER,
   remarks: DataTypes.TEXT,
   createdBy: DataTypes.INTEGER,
-}, { indexes: [{ fields: ['date'] }, { fields: ['billNo'] }] });
-
+}, { indexes: [{ fields: ['date'] }, { fields: ['billNo'] }, { fields: ['customer'] }] });
 export default PithampurEntry;

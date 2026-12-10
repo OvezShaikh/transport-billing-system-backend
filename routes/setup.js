@@ -61,6 +61,7 @@ router.post('/formulas', ...canManage, async (req, res) => {
       billedAmountIncludesLrCharges: body.billedAmountIncludesLrCharges !== false,
       marginPercentBase: body.marginPercentBase === 'freight' ? 'freight' : 'billedAmount',
       marginMethod: body.marginMethod === 'freightMinusHire' ? 'freightMinusHire' : 'billedMinusHire',
+      pithampurMarginPercent: Number.isFinite(Number(body.pithampurMarginPercent)) && Number(body.pithampurMarginPercent) >= 0 ? Number(body.pithampurMarginPercent) : 4,
       active: body.active !== false,
     };
     const [rule] = await FormulaRule.findOrCreate({ where: { customer: values.customer, transactionType: values.transactionType }, defaults: values });

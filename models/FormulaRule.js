@@ -7,7 +7,7 @@ const FormulaRule = sequelize.define('FormulaRule', {
   billedAmountIncludesLrCharges: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
   marginPercentBase: { type: DataTypes.ENUM('billedAmount', 'freight'), allowNull: false, defaultValue: 'billedAmount' },
   marginMethod: { type: DataTypes.ENUM('billedMinusHire', 'freightMinusHire'), allowNull: false, defaultValue: 'billedMinusHire' },
+  pithampurMarginPercent: { type: DataTypes.DECIMAL(7,3), allowNull: false, defaultValue: 4 },
   active: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
 });
-
 export default FormulaRule;

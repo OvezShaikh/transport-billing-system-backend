@@ -82,6 +82,9 @@ for (const sheet of workbook.worksheets) {
     }
   }
   if (headerRow) {
+    const titleText=sheet.getRow(2).values.map(clean).filter(Boolean).join(' ');
+    const customerMatch=titleText.match(/Billed to\\s+(.*?)\\s+from\\s+/i);
+    const pithampurCustomer=customerMatch?.[1]?.trim() || 'AAM Auto Chakan';
     const isPithampur = headers.includes('unostarlrnumbers') && headers.includes('transportername');
     for (let r=headerRow+1; r<=sheet.rowCount; r++) {
       const row=sheet.getRow(r);
@@ -97,7 +100,7 @@ for (const sheet of workbook.worksheets) {
           const existing=await PithampurEntry.findOne({where:{legacySheet:sheet.name,legacyRow:r}});
           if (!existing) {
             await PithampurEntry.create({
-              unostarLrNumbers:clean(get('Unostar LR Numbers')), vtLogisticsLrNo:clean(get('VT Logistics LR No')),
+              customer:pithampurCustomer, unostarLrNumbers:clean(get('Unostar LR Numbers')), vtLogisticsLrNo:clean(get('VT Logistics LR No')),
               date, vehicleNo:clean(get('Vehicle No')), vehicleType:clean(get('Vehicle Type')),
               billNo:clean(get('Bill No')), billDate:dateValue(values[headers.lastIndexOf('date')]),
               origin:clean(get('From'))||'Pithampur', destination:clean(get('To')),
