@@ -5,6 +5,8 @@ const Entry = sequelize.define('Entry', {
   lrNo: DataTypes.STRING,
   month: DataTypes.STRING,
   date: DataTypes.DATEONLY,
+  customer: DataTypes.STRING(160),
+  transactionType: { type: DataTypes.STRING(40), allowNull: false, defaultValue: 'standard' },
   plant: DataTypes.STRING,
   vehicleNo: DataTypes.STRING,
   vehicleType: DataTypes.STRING,
@@ -15,11 +17,7 @@ const Entry = sequelize.define('Entry', {
   lorryHire: DataTypes.DECIMAL(12, 2),
   advance: DataTypes.DECIMAL(12, 2),
   approvalByCMD: DataTypes.STRING,
-  approvalStatus: {
-    type: DataTypes.STRING,
-    allowNull: false,
-    defaultValue: 'Pending',
-  },
+  approvalStatus: { type: DataTypes.STRING, allowNull: false, defaultValue: 'Pending' },
   approvalRemarks: DataTypes.TEXT,
   approvalBy: DataTypes.INTEGER,
   approvalAt: DataTypes.DATE,
@@ -33,22 +31,15 @@ const Entry = sequelize.define('Entry', {
   invoiceNo: DataTypes.STRING,
   billNo: DataTypes.STRING,
   pod: DataTypes.STRING,
-  paymentStatus: {
-    type: DataTypes.STRING,
-    allowNull: false,
-    defaultValue: 'Pending',
-  },
+  paymentStatus: { type: DataTypes.STRING, allowNull: false, defaultValue: 'Pending' },
   paymentDate: DataTypes.DATEONLY,
   billingRemarks: DataTypes.TEXT,
   remarks: DataTypes.TEXT,
-  createdBy: {
-    type: DataTypes.INTEGER,
-    allowNull: false,
-  },
-  updatedBy: {
-    type: DataTypes.INTEGER,
-    allowNull: true,
-  },
-});
+  legacySheet: DataTypes.STRING(160),
+  legacyRow: DataTypes.INTEGER,
+  legacySnapshot: DataTypes.JSON,
+  createdBy: { type: DataTypes.INTEGER, allowNull: false },
+  updatedBy: { type: DataTypes.INTEGER, allowNull: true },
+}, { indexes: [{ fields: ['customer','date'] }, { fields: ['destination','date'] }] });
 
 export default Entry;
