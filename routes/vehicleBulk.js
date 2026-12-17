@@ -1,3 +1,4 @@
+import { requestContext } from '../services/context.js';
 import express from 'express';
 import multer from 'multer';
 import ExcelJS from 'exceljs';
@@ -61,7 +62,7 @@ const parseCellValue = (cell) => {
   return value;
 };
 
-router.post('/bulk-upload', upload.single('file'), async (req, res) => {
+router.post('/bulk-upload', upload.single('file'), requestContext, async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ message: 'No file uploaded' });

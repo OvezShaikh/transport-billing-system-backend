@@ -28,6 +28,7 @@ const Entry = sequelize.define('Entry', {
   invoiceAmount: DataTypes.DECIMAL(12, 2),
   margin: DataTypes.DECIMAL(12, 2),
   marginPercent: DataTypes.DECIMAL(8, 4),
+  ewayBillNo: DataTypes.STRING(20),
   invoiceNo: DataTypes.STRING,
   billNo: DataTypes.STRING,
   pod: DataTypes.STRING,

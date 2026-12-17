@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import AdminJS from 'adminjs';
 import AdminJSExpress from '@adminjs/express';
 import AdminJSSequelize from '@adminjs/sequelize';
@@ -262,15 +263,15 @@ const adminJs = new AdminJS({
 // Authentication for AdminJS
 const adminRouter = AdminJSExpress.buildAuthenticatedRouter(adminJs, {
   authenticate: async (email, password) => {
-    if (email === 'admin@example.com' && password === '130501') {
+    if (process.env.ADMIN_PASSWORD && email === (process.env.ADMIN_EMAIL || 'admin@example.com') && password === process.env.ADMIN_PASSWORD) {
       return { 
-        email: 'admin@example.com',
+        email,
         title: 'System Administrator'
       };
     }
     return null;
   },
-  cookiePassword: 'supersecret-admin-cookie-2024',
+  cookiePassword: process.env.ADMIN_COOKIE_SECRET || crypto.randomBytes(32).toString('hex'),
 });
 
 export { adminJs, adminRouter };

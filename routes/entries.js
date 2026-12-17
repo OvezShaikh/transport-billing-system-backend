@@ -6,6 +6,8 @@ import FormulaRule from '../models/FormulaRule.js';
 import { verifyToken } from '../middleware/auth.js';
 import { authorizeRoles } from '../middleware/authorizeRoles.js';
 
+import { allowedChanges, billedLock } from '../services/entryRules.js';
+
 const router = express.Router();
 const amount = (v,label,row) => { if(v===undefined||v===null||v==='')return 0; const n=Number(v); if(!Number.isFinite(n)){const e=new Error('Row '+row+': '+label+' must be a valid number.');e.status=400;throw e;} return n; };
 const normalize = async (x,userId,i) => {
@@ -35,8 +37,8 @@ router.post('/bulk',verifyToken,authorizeRoles('admin','transport'),async(req,re
     return res.status(201).json({message:'Transport entries created.',createdCount:created.length,entries:created});
   } catch(e) { return res.status(e.status||500).json({message:e.status?e.message:'Unable to create transport entries.',error:e.status?undefined:e.message}); }
 });
-router.post('/',verifyToken,authorizeRoles('admin','transport'),async(req,res)=>{try{const entry=await Entry.create({...req.body,transactionType:'standard',createdBy:req.user.id});res.status(201).json(entry);}catch(err){res.status(500).json({error:err.message});}});
-router.put('/:id',verifyToken,authorizeRoles('admin','transport'),async(req,res)=>{try{const entry=await Entry.findByPk(req.params.id);if(!entry)return res.status(404).json({message:'Entry not found'});await entry.update({...req.body,updatedBy:req.user.id});res.json(entry);}catch(err){res.status(500).json({error:err.message});}});
+router.post('/',verifyToken,authorizeRoles('admin','transport'),async(req,res)=>{try{const entry=await Entry.create({...allowedChanges(req.body,req.user.role),transactionType:'standard',createdBy:req.user.id});res.status(201).json(entry);}catch(err){res.status(500).json({error:err.message});}});
+router.put('/:id',verifyToken,authorizeRoles('admin','transport'),async(req,res)=>{try{const entry=await Entry.findByPk(req.params.id);if(!entry)return res.status(404).json({message:'Entry not found'});const changes=allowedChanges(req.body,req.user.role);if(billedLock(entry,changes,req.user.role))return res.status(409).json({message:'This entry is already billed. Ask billing to change amounts.'});await entry.update({...changes,updatedBy:req.user.id});res.json(entry);}catch(err){res.status(500).json({error:err.message});}});
 router.get('/',verifyToken,async(req,res)=>{try{const entries=await Entry.findAll({include:[{model:User,as:'creator',attributes:['id','username','role']},{model:User,as:'updater',attributes:['id','username','role']}],order:[['createdAt','DESC']]});res.json(entries);}catch(err){res.status(500).json({error:err.message});}});
 router.get('/:id',verifyToken,async(req,res)=>{try{const entry=await Entry.findByPk(req.params.id);if(!entry)return res.status(404).json({message:'Entry not found'});res.json(entry);}catch(err){res.status(500).json({error:err.message});}});
 export default router;
