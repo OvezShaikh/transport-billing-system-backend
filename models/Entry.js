@@ -33,7 +33,8 @@ const Entry = sequelize.define('Entry', {
   billNo: DataTypes.STRING,
   pod: DataTypes.STRING,
   paymentStatus: { type: DataTypes.STRING, allowNull: false, defaultValue: 'Pending' },
-  paymentDate: DataTypes.DATEONLY,
+  // Screens send "" for an empty date, which MySQL rejects.
+  paymentDate: { type: DataTypes.DATEONLY, set(value) { this.setDataValue('paymentDate', value || null); } },
   billingRemarks: DataTypes.TEXT,
   remarks: DataTypes.TEXT,
   legacySheet: DataTypes.STRING(160),
