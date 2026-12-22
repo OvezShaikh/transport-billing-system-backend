@@ -7,6 +7,7 @@ import InvoiceEntry from '../models/InvoiceEntry.js';
 import { verifyToken } from '../middleware/auth.js';
 import { authorizeRoles } from '../middleware/authorizeRoles.js';
 import { isApproved } from '../services/calc.js';
+import { UNOSTAR_LOGO_BASE64 } from '../assets/unostarLogo.js';
 
 const router = express.Router();
 const billingRoles = [verifyToken, authorizeRoles('admin', 'billing')];
@@ -40,13 +41,13 @@ const safeInvoice = (invoice) => invoice.get({ plain: true });
 
 router.get('/source-entries', ...billingRoles, async (req, res) => {
   try {
-    const where = { approvalStatus: 'Approved' };
+    const where = {};
     if (req.query.customer) where.customer = req.query.customer;
     if (req.query.from || req.query.to) where.date = { ...(req.query.from && { [Op.gte]: req.query.from }), ...(req.query.to && { [Op.lte]: req.query.to }) };
     const rows = await Entry.findAll({ where, order: [['date','ASC'],['id','ASC']] });
     const linked = await InvoiceEntry.findAll({ attributes: ['entryId'], raw: true });
     const used = new Set(linked.map(x => Number(x.entryId)));
-    res.json(rows.filter(row => !used.has(Number(row.id))));
+    res.json(rows.filter(row => isApproved(row) && !used.has(Number(row.id))));
   } catch { res.status(500).json({ message: 'Unable to load approved unbilled entries.' }); }
 });
 
@@ -137,9 +138,12 @@ router.get('/:id/export.xlsx', ...billingRoles, async (req, res) => {
     if (!invoice) return res.status(404).json({ message: 'Invoice not found.' });
     const book = new ExcelJS.Workbook();
     const sheet = book.addWorksheet('Tax Invoice', { pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 1 } });
+    const logoId = book.addImage({ base64: 'data:image/png;base64,' + UNOSTAR_LOGO_BASE64, extension: 'png' });
+    sheet.addImage(logoId, 'A1:B3');
     sheet.columns = [{ width: 34 }, { width: 16 }, { width: 12 }, { width: 16 }, { width: 18 }];
-    sheet.mergeCells('A1:E1'); sheet.getCell('A1').value = invoice.supplierName; sheet.getCell('A1').font = { bold: true, size: 16, color: { argb: 'FF17365D' } };
-    sheet.mergeCells('A2:E2'); sheet.getCell('A2').value = 'TAX INVOICE'; sheet.getCell('A2').alignment = { horizontal: 'center' }; sheet.getCell('A2').font = { bold: true, size: 14 };
+    sheet.mergeCells('C1:E1'); sheet.getCell('C1').value = invoice.supplierName; sheet.getCell('C1').font = { bold: true, size: 16, color: { argb: 'FF17365D' } };
+    sheet.mergeCells('C2:E2'); sheet.getCell('C2').value = 'TAX INVOICE'; sheet.getCell('C2').alignment = { horizontal: 'center' }; sheet.getCell('C2').font = { bold: true, size: 14 };
+    sheet.getRow(1).height = 26; sheet.getRow(2).height = 22; sheet.getRow(3).height = 20;
     sheet.addRow(['Invoice No.', invoice.invoiceNo || 'DRAFT', 'Invoice Date', invoice.invoiceDate]);
     sheet.addRow(['Bill To', invoice.customer, 'Due Date', invoice.dueDate || '']);
     sheet.addRow(['Customer GSTIN', invoice.customerGstin || '', 'Place of Supply', invoice.placeOfSupply || '']);
