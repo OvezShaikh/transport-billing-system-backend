@@ -97,6 +97,27 @@ router.post('/drafts', ...billingRoles, async (req, res) => {
   } catch (e) { res.status(400).json({ message: e.message || 'Unable to create invoice draft.' }); }
 });
 
+router.post('/manual-drafts', ...billingRoles, async (req, res) => {
+  try {
+    const customer = String(req.body.customer || '').trim();
+    if (!customer) return res.status(400).json({ message: 'Customer name is required.' });
+    if (!validDate(req.body.invoiceDate)) return res.status(400).json({ message: 'Invoice date must use YYYY-MM-DD.' });
+    const amounts = totals({ lineItems: req.body.lineItems, taxRate: req.body.taxRate ?? 18, taxMode: req.body.taxMode || 'CGST_SGST', taxableOverride: req.body.taxableOverride });
+    const row = await Invoice.create({
+      customer, invoiceDate: req.body.invoiceDate || new Date().toISOString().slice(0,10),
+      dueDate: req.body.dueDate || null, periodFrom: req.body.periodFrom || null, periodTo: req.body.periodTo || null,
+      billFormat: req.body.billFormat || 'warehouse', placeOfSupply: req.body.placeOfSupply || null,
+      customerGstin: req.body.customerGstin || null, customerAddress: req.body.customerAddress || null, shipTo: req.body.shipTo || null,
+      supplierName: req.body.supplierName || 'UNOSTAR VALUE CHAIN', supplierGstin: req.body.supplierGstin || null,
+      supplierAddress: req.body.supplierAddress || null, supplierPan: req.body.supplierPan || null,
+      bankDetails: req.body.bankDetails || null, hsnSac: req.body.hsnSac || '996511',
+      amountInWords: req.body.amountInWords || null, remarks: req.body.remarks || null,
+      sourceEntryIds: [], createdBy: req.user.id, ...amounts,
+    });
+    res.status(201).json(row);
+  } catch (e) { res.status(400).json({ message: e.message || 'Unable to create manual invoice draft.' }); }
+});
+
 router.patch('/:id', ...billingRoles, async (req, res) => {
   try {
     const row = await Invoice.findByPk(req.params.id);
